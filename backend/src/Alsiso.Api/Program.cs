@@ -186,7 +186,10 @@ namespace Alsiso.Api
 
             }
 
-            app.UseHttpsRedirection();
+            if (!app.Environment.IsDevelopment())
+            {
+                app.UseHttpsRedirection();
+            }
 
             app.UseStaticFiles();
             app.UseRouting();

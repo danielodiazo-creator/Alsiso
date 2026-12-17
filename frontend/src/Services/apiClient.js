@@ -1,4 +1,8 @@
-const API_URL = 'http://localhost:5063'
+const API_URL = import.meta.env.VITE_API_URL?.replace(/\/+$/, '')
+
+if (!API_URL) {
+  throw new Error('Falta configurar VITE_API_URL en el frontend.')
+}
 
 export async function requestJson(path, options = {}) {
   let response
