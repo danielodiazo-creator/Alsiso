@@ -19,9 +19,19 @@ export async function requestJson(path, options = {}) {
   const data =
     response.status === 204 ? null : await response.json().catch(() => null)
 
-  if (!response.ok) {
-    throw new Error(data?.message || `Error de la API: ${response.status}`)
-  }
+ if (!response.ok) {
+  const validationMessages = Object.values(data?.errors ?? {})
+    .flat()
+    .filter((message) => typeof message === 'string')
+
+  const message =
+    validationMessages.join(' ') ||
+    data?.message ||
+    data?.title ||
+    `Error de la API: ${response.status}`
+
+  throw new Error(message)
+}
 
   return data
 }
