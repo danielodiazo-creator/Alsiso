@@ -10,6 +10,7 @@ using Alsiso.Application.Abstractions;
 using Alsiso.Infrastructure.Persistence;
 using Alsiso.Infrastructure.Notifications;
 using Alsiso.Api.BackgroundServices;
+using Alsiso.Api.ExceptionHandling;
 
 namespace Alsiso.Api
 {
@@ -142,11 +143,12 @@ namespace Alsiso.Api
             builder.Services.AddDbContext<AlsisoDbContext>(options =>
             options.UseSqlite(connectionString));
 
-           
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+            builder.Services.AddProblemDetails();
 
 
             var app = builder.Build();
-
+            app.UseExceptionHandler();
 
             if (app.Environment.IsDevelopment())
             {
@@ -193,8 +195,7 @@ namespace Alsiso.Api
                     options.SwaggerEndpoint("/openapi/v1.json", "Alsiso API v1");
                 });
 
-
-
+              
             }
 
             if (!app.Environment.IsDevelopment())
