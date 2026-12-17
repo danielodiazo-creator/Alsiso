@@ -72,12 +72,23 @@ namespace Alsiso.Api
             builder.Services.AddScoped<RemoveProductImageUseCase>();
 
 
+            var allowedOrigins = builder.Configuration
+           .GetSection("Cors:AllowedOrigins")
+           .Get<string[]>()
+            ?? Array.Empty<string>();
+
+            if (allowedOrigins.Length == 0)
+            {
+                throw new InvalidOperationException(
+                    "Debes configurar al menos un origen en Cors:AllowedOrigins.");
+            }
+
             builder.Services.AddCors(options =>
             {
-                options.AddPolicy("FrontendDev", policy =>
+                options.AddPolicy("Frontend", policy =>
                 {
                     policy
-                        .WithOrigins("http://localhost:5173")
+                        .WithOrigins(allowedOrigins)
                         .AllowAnyHeader()
                         .AllowAnyMethod()
                         .AllowCredentials();
@@ -193,7 +204,7 @@ namespace Alsiso.Api
 
             app.UseStaticFiles();
             app.UseRouting();
-            app.UseCors("FrontendDev");
+            app.UseCors("Frontend");
             app.UseAuthentication();
             app.UseAuthorization();
 
